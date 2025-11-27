@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>بوابة المصادقة - Qais Alkaser</title>
+  <style>
+    :root{--bg:#050607;--panel:#0f1113;--accent:#c59a59;--muted:#9aa0a6}
+    *{box-sizing:border-box;font-family:Inter,system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial}
+    body{margin:0;background:linear-gradient(180deg,#020203 0%,#071014 100%);color:#e6eef3}
+    .wrap{max-width:980px;margin:28px auto;padding:20px}
+    .card{background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.03);padding:22px;border-radius:12px;box-shadow:0 6px 30px rgba(0,0,0,0.6)}
+    h1{margin:0 0 8px;font-size:20px}
+    .center{display:flex;gap:12px;align-items:center;justify-content:center}
+    p.muted{color:var(--muted);margin:6px 0 18px}
+
+    .gateway{display:grid;grid-template-columns:1fr 360px;gap:18px}
+    .panel{padding:18px;border-radius:10px;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));}
+    .logo{font-weight:700;color:var(--accent);letter-spacing:1px}
+
+    .wheels{display:flex;gap:8px;justify-content:center;margin:18px 0}
+    .wheel{width:72px;height:72px;border-radius:8px;background:#0b0d0f;border:1px solid rgba(255,255,255,0.04);display:flex;align-items:center;justify-content:center}
+    .wheel button{background:transparent;border:0;color:#dfe7ea;font-size:26px;cursor:pointer}
+
+    .fingerprint{height:220px;border-radius:10px;background:linear-gradient(180deg,#02070a,#08121a);display:flex;align-items:center;justify-content:center;flex-direction:column}
+    .fp-pad{width:140px;height:140px;border-radius:12px;background:linear-gradient(180deg,#0b1b27,#031018);display:flex;align-items:center;justify-content:center;box-shadow:inset 0 0 30px rgba(0,0,0,0.6)}
+    .fp-circle{width:100px;height:100px;border-radius:50%;border:2px dashed rgba(255,255,255,0.06);display:flex;align-items:center;justify-content:center;color:#dfe7ea;font-size:18px}
+
+    #ciaOverlay{display:none;position:fixed;inset:0;align-items:center;justify-content:center;flex-direction:column;z-index:9999}
+    #ciaOverlay .inner{width:100%;height:100%;background:rgba(0,0,0,0.9);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;flex-direction:column}
+    #ciaBar{height:8px;width:0%;background:linear-gradient(90deg,var(--accent),#ffd59a);border-radius:6px}
+    #ciaStatus{margin-top:12px;color:var(--muted);font-size:15px;min-height:22px}
+
+    .secret-entry{position:fixed;top:12px;left:12px;right:12px;margin:0 auto;max-width:980px;text-align:center;color:#bfb8a1;font-weight:700;padding:8px;border-radius:6px;background:rgba(0,0,0,0.4);box-shadow:0 6px 30px rgba(0,0,0,0.45);z-index:10000}
+
+    @keyframes pulseIn {0%{transform:scale(0.96);opacity:0}50%{transform:scale(1.02);opacity:1}100%{transform:scale(1);opacity:1}}
+    .cia-flash{animation:pulseIn 650ms ease-out}
+
+    @media (max-width:880px){.gateway{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- SECRET ENTRY (CIA-style) visible briefly to operator only -->
+  <div id="secretEntry" class="secret-entry" style="display:none">AUTHORIZATION REQUIRED — SECTOR: S.O.G — LEVEL: OPERATIONAL</div>
+
+  <div id="ciaOverlay">
+    <div class="inner">
+      <div style="text-align:center;color:var(--accent);font-weight:800;font-size:22px;letter-spacing:2px;margin-bottom:8px">جاري تحليل كافة البيانات</div>
+      <div style="width:360px;background:rgba(255,255,255,0.04);padding:10px;border-radius:8px;text-align:center">
+        <div id="ciaBarContainer" style="width:100%;height:8px;background:rgba(255,255,255,0.02);padding:2px;border-radius:6px;overflow:hidden"><div id="ciaBar"></div></div>
+        <div id="ciaStatus">جاري التحقق من البصمة...</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="center"><div class="logo">نظام التقارير السرية - قيس الكاسر</div></div>
+    <p class="muted">عجائب الدنيا  ، في الشهر 4 مرات ، الدون </p>
+
+    <div class="gateway">
+
+      <div class="panel">
+        <h1>1. فك الشيفرة الرقمية</h1>
+        <p class="hint">يجب عليك فك الشيفرة للإطلاع على التقرير</p>
+        <div id="wheels" class="wheels"></div>
+        <div style="text-align:center;margin-top:8px">
+          <button id="checkBtn" class="btn">تحقق من الرمز</button>
+          <div id="gameMsg" class="small" style="margin-top:10px"></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h1>2. المصادقة بالبصمة</h1>
+        <div class="fingerprint" id="fpArea">
+          <div class="fp-pad"><div class="fp-circle" id="fpCircle">اضغط</div></div>
+          <div class="small" style="margin-top:12px;color:var(--muted)">استمر بالضغط لمدة 1.8 ثانية</div>
+          <div id="fpMsg" class="small" style="margin-top:10px;color:var(--muted)"></div>
+        </div>
+
+        <div class="report" id="reportBlock" style="display:none; margin-top:16px">
+          <h1 style="font-size:16px">التقرير</h1>
+          <p class="small">تم إعداد وإصدار هذا التقرير عبر بوابة قيس الكاسر.</p>
+          <img id="reportImg" src="" style="width:100%;border-radius:8px;display:none;margin-top:8px" />
+        </div>
+
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+
+function speakEnglish(text, onEnd){
+  try{
+    if('speechSynthesis' in window){
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = 'en-US';
+      utter.rate = 1;
+      utter.pitch = 1;
+      const voices = speechSynthesis.getVoices();
+      for(const v of voices){ if(v.lang && v.lang.startsWith('en')){ utter.voice = v; break; } }
+      utter.onend = ()=>{ if(onEnd) onEnd(); };
+      speechSynthesis.cancel();
+      speechSynthesis.speak(utter);
+      return;
+    }
+  }catch(e){}
+  if(onEnd) onEnd();
+}
+
+
+// ========================
+// Config
+// ========================
+const reportImageUrl = 'https://b.top4top.io/p_361874v1x1.png';
+const targetFixed = '7777';
+
+// clear old state
+try{ localStorage.removeItem('gateway_unlocked'); }catch(e){}
+let unlocked = false;
+
+// show secret entry briefly for operator (only if the operator opens in edit mode)
+(function showSecretEntry(){
+  const el = document.getElementById('secretEntry');
+  el.style.display='block';
+  setTimeout(()=>{ el.style.display='none'; }, 2500);
+})();
+
+// ========================
+// Wheels (digits) - robust init
+// ========================
+const numbers='0123456789';
+const wheelsEl=document.getElementById('wheels');
+const wheels=[];
+for(let i=0;i<4;i++){
+  const w=document.createElement('div'); w.className='wheel';
+  const btn=document.createElement('button'); btn.type='button';
+  // ensure single ASCII digit
+  const digit = numbers[Math.floor(Math.random()*10)];
+  btn.textContent = digit.toString().trim();
+  btn.addEventListener('click',()=>{ const idx=(numbers.indexOf(btn.textContent)+1)%10; btn.textContent=numbers[idx].toString().trim(); playQuickTone(); });
+  btn.addEventListener('contextmenu',(e)=>{ e.preventDefault(); const idx=(numbers.indexOf(btn.textContent)-1+10)%10; btn.textContent=numbers[idx].toString().trim(); playQuickTone(); });
+  w.appendChild(btn); wheelsEl.appendChild(w); wheels.push(btn);
+}
+function getCode(){
+  // join digits, trim, remove any unexpected chars and take only first char of each cell
+  return wheels.map(b=> (b.textContent||'').toString().replace(/[^0-9]/g,'').trim().slice(0,1)).join('');
+}
+
+// ========================
+// audio helpers
+// ========================
+const audioCtx=new(window.AudioContext||window.webkitAudioContext)();
+function playQuickTone(){ try{ const o=audioCtx.createOscillator(),g=audioCtx.createGain(); o.frequency.value=700; o.type='sine'; o.connect(g); g.connect(audioCtx.destination); g.gain.value=0.02; o.start(); g.gain.exponentialRampToValueAtTime(0.0001,audioCtx.currentTime+0.12); setTimeout(()=>o.stop(),120);}catch(e){}
+}
+function tone(f,d){ try{ const o=audioCtx.createOscillator(),g=audioCtx.createGain(); o.frequency.value=f; o.type='sine'; o.connect(g); g.connect(audioCtx.destination); g.gain.value=0.03; o.start(); g.gain.exponentialRampToValueAtTime(0.0001,audioCtx.currentTime+d); setTimeout(()=>o.stop(),d*1000);}catch(e){}
+}
+
+// ========================
+// fingerprint lock (disabled until unlocked)
+// ========================
+const fpAreaEl=document.getElementById('fpArea');
+const fpCircle=document.getElementById('fpCircle');
+const fpMsg=document.getElementById('fpMsg');
+const reportBlock=document.getElementById('reportBlock');
+const reportImg=document.getElementById('reportImg');
+fpAreaEl.style.opacity=0.6; fpAreaEl.style.pointerEvents='none';
+
+// ========================
+// check code logic - robust & debug
+// ========================
+const checkBtn=document.getElementById('checkBtn');
+const gameMsg=document.getElementById('gameMsg');
+checkBtn.addEventListener('click',()=>{
+  const code=getCode();
+  console.log('DEBUG: attempted code =>', code, '| target =>', targetFixed);
+  // validation
+  if(!/^[0-9]{4}$/.test(code)){
+    gameMsg.style.color='#f2a6a6'; gameMsg.textContent='الرجاء تكوين رمز مكوّن من 4 أرقام'; tone(200,0.2); return;
+  }
+  if(code===targetFixed){
+    gameMsg.style.color='#bfe6c9'; gameMsg.textContent='✔ الشيفرة صحيحة'; tone(900,0.45);
+    unlocked=true; try{ localStorage.setItem('gateway_unlocked','true'); }catch(e){}
+    fpAreaEl.style.opacity=1; fpAreaEl.style.pointerEvents='auto';
+    wheelsEl.classList.add('cia-flash'); setTimeout(()=>wheelsEl.classList.remove('cia-flash'),700);
+  } else {
+    gameMsg.style.color='#f2a6a6'; gameMsg.textContent='✖ الشيفرة غير صحيحة'; tone(200,0.25);
+    wheelsEl.style.transform='translateY(-6px)'; setTimeout(()=>wheelsEl.style.transform='',180);
+  }
+});
+
+// ========================
+// advanced scan animation + fingerprint behavior
+// ========================
+let holdTimer=null, holdStart=0, passed=false;
+function typeText(el, text, interval, cb){ let i=0; el.textContent=''; const t=setInterval(()=>{ if(i<text.length) el.textContent += text[i++]; else { clearInterval(t); if(cb) cb(); } }, interval); }
+
+fpCircle.addEventListener('mousedown',(e)=>{
+  if(!unlocked){ fpMsg.textContent='يجب فك الشيفرة أولاً'; tone(220,0.12); return; }
+  fpMsg.textContent='...جاري قراءة البصمة'; holdStart=Date.now(); passed=false;
+  holdTimer=setInterval(()=>{
+    const t=Date.now()-holdStart;
+    fpCircle.style.transform=`scale(${1+Math.min(t/6000,0.12)})`;
+    if(t>1800){ clearInterval(holdTimer); passed=true; fpMsg.textContent='✔ بصمة معتمدة'; fpCircle.textContent='✓'; tone(1300,0.28);
+      // show overlay with slower, professional bar and typing status
+      const overlay=document.getElementById('ciaOverlay'); const bar=document.getElementById('ciaBar'); const status=document.getElementById('ciaStatus');
+      overlay.style.display='flex'; bar.style.width='0%'; status.textContent='';
+      // animate bar slowly with segments
+      let progress=0; const duration=2500; const steps=50; const stepMs=duration/steps; const inc=100/steps;
+      const progInterval=setInterval(()=>{ progress+=inc; bar.style.width=progress+'%'; }, stepMs);
+      // type status text slowly
+      typeText(status, 'جاري التحقق من البصمة والتوثيق الأمني...', 60);
+      // after finished
+      setTimeout(()=>{ clearInterval(progInterval); bar.style.width='100%'; tone(520,0.6); setTimeout(()=>{ overlay.style.display='none'; speakEnglish('Identity confirmed , Welcome Agent Mussab', ()=>{ showReport(); }); },700); }, duration+200);
+    }
+  },80);
+});
+document.addEventListener('mouseup',()=>{ if(holdTimer) clearInterval(holdTimer); if(!passed) fpMsg.textContent='أعد المحاولة'; });
+
+// show report
+function showReport(){ reportImg.src=reportImageUrl; reportImg.style.display='block'; reportBlock.style.display='block'; reportBlock.scrollIntoView({behavior:'smooth'}); }
+
+// touch support
+fpCircle.addEventListener('touchstart',(e)=>{ e.preventDefault(); fpCircle.dispatchEvent(new MouseEvent('mousedown')); });
+fpCircle.addEventListener('touchend',(e)=>{ e.preventDefault(); fpCircle.dispatchEvent(new MouseEvent('mouseup')); });
+
+// init
+document.getElementById('fpArea').style.opacity=0.6;
+</script>
+
+<!-- Image lightbox modal -->
+<style>
+  #imgModalOverlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.88);z-index:12000;align-items:center;justify-content:center;padding:20px}
+  #imgModalOverlay .modalInner{max-width:95%;max-height:95%;display:flex;align-items:center;justify-content:center}
+  #imgModalOverlay img{max-width:30%;max-height:30%;border-radius:6px;box-shadow:0 10px 40px rgba(0,0,0,0.8)}
+  #imgModalOverlay .closeHint{position:absolute;top:18px;left:18px;color:#dfe7ea;opacity:0.85;font-size:14px}
+  #reportImg{cursor:zoom-in}
+</style>
+<div id="imgModalOverlay" role="dialog" aria-hidden="true">
+  <div class="modalInner">
+    <span class="closeHint">اضغط للخروج أو اضغط ESC</span>
+    <img id="imgModal" src="" alt="صورة التقرير مكبرة" />
+  </div>
+</div>
+<script>
+
+function speakEnglish(text, onEnd){
+  try{
+    if('speechSynthesis' in window){
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = 'en-US';
+      utter.rate = 1;
+      utter.pitch = 1;
+      const voices = speechSynthesis.getVoices();
+      for(const v of voices){ if(v.lang && v.lang.startsWith('en')){ utter.voice = v; break; } }
+      utter.onend = ()=>{ if(onEnd) onEnd(); };
+      speechSynthesis.cancel();
+      speechSynthesis.speak(utter);
+      return;
+    }
+  }catch(e){}
+  if(onEnd) onEnd();
+}
+
+
+  (function(){
+    const reportImg = document.getElementById('reportImg');
+    const modal = document.getElementById('imgModalOverlay');
+    const modalImg = document.getElementById('imgModal');
+
+    // open modal when clicking the report image (only when shown)
+    reportImg.addEventListener('click', function(){
+      if(!reportImg.src) return;
+      modalImg.src = reportImg.src;
+      modal.style.display = 'flex';
+      modal.setAttribute('aria-hidden','false');
+      // give focus for keyboard ESC
+      modal.focus();
+    });
+
+    // close when clicking overlay (but not the image)
+    modal.addEventListener('click', function(e){
+      if(e.target === modal || e.target.classList.contains('closeHint')){
+        closeModal();
+      }
+    });
+
+    // close on ESC
+    document.addEventListener('keydown', function(e){
+      if(e.key === 'Escape' || e.key === 'Esc') closeModal();
+    });
+
+    function closeModal(){
+      modal.style.display = 'none';
+      modal.setAttribute('aria-hidden','true');
+      modalImg.src = '';
+    }
+
+    // allow pinch/zoom on touch by enabling gesture on modal image (browsers handle)
+    // accessibility: allow Enter/Space to close when focused
+    modal.addEventListener('keydown', function(e){
+      if(e.key === 'Enter' || e.key === ' ') closeModal();
+    });
+  })();
+</script>
+
+</body>
+</html>
